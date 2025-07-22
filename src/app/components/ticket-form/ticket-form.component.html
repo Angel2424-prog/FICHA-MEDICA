@@ -1,0 +1,172 @@
+<div class="container">
+  <mat-toolbar color="primary" class="toolbar">
+    <span>La Mundial Forms - Support Request</span>
+    <div class="toolbar-actions">
+      <button mat-button (click)="switchToIncidentForm()">
+        Switch to Incident Form
+      </button>
+    </div>
+  </mat-toolbar>
+
+  <div class="form-container">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Submit a Support Request</mat-card-title>
+        <mat-card-subtitle>Please fill out all required fields</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+          <!-- Contact Information Section -->
+          <h3 class="section-title">Contact Information</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Full Name</mat-label>
+              <input matInput formControlName="name" placeholder="Your full name">
+              <mat-error *ngIf="ticketForm.controls['name'].errors?.['required']">
+                Full name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-row two-columns">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Email del Asegurado</mat-label>
+              <input matInput formControlName="email" placeholder="your.email@example.com" type="email">
+              <mat-error *ngIf="ticketForm.controls['email'].errors?.['required']">
+                Email is required
+              </mat-error>
+              <mat-error *ngIf="ticketForm.controls['email'].errors?.['email']">
+                Please enter a valid email address
+              </mat-error>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phone" placeholder="Your contact number">
+              <mat-error *ngIf="ticketForm.controls['phone'].errors?.['required']">
+                Phone number is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <mat-divider class="section-divider"></mat-divider>
+          
+          <!-- Request Details Section -->
+          <h3 class="section-title">Request Details</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Title</mat-label>
+              <input matInput formControlName="title" placeholder="Brief summary of your issue">
+              <mat-error *ngIf="ticketForm.controls['title'].errors?.['required']">
+                Title is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-row two-columns">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Incident Type</mat-label>
+              <mat-select formControlName="incident_type">
+                <mat-option *ngFor="let type of incidentTypes" [value]="type.value">
+                  {{ type.label }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="ticketForm.controls['incident_type'].errors?.['required']">
+                Incident type is required
+              </mat-error>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Location</mat-label>
+              <mat-select formControlName="location">
+                <mat-option *ngFor="let loc of locations" [value]="loc.value">
+                  {{ loc.label }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="ticketForm.controls['location'].errors?.['required']">
+                Location is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-row two-columns">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Service</mat-label>
+              <mat-select formControlName="service_id">
+                <mat-option *ngFor="let service of services" [value]="service.id">
+                  {{ service.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="ticketForm.controls['service_id'].errors?.['required']">
+                Service is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Service Subcategory</mat-label>
+              <mat-select formControlName="servicesubcategory_id" [disabled]="!ticketForm.controls['service_id'].value">
+                <mat-option *ngFor="let subcategory of serviceSubcategories" [value]="subcategory.id">
+                  {{ subcategory.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="ticketForm.controls['servicesubcategory_id'].errors?.['required']">
+                Service subcategory is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Detailed Description</mat-label>
+              <textarea matInput formControlName="description" rows="5" placeholder="Please provide as much detail as possible about your issue"></textarea>
+              <mat-error *ngIf="ticketForm.controls['description'].errors?.['required']">
+                Description is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-row two-columns">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Impact</mat-label>
+              <mat-select formControlName="impact">
+                <mat-option value="1">High - Affects multiple users/business critical</mat-option>
+                <mat-option value="2">Medium - Affects single department</mat-option>
+                <mat-option value="3">Low - Affects single user</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Urgency</mat-label>
+              <mat-select formControlName="urgency">
+                <mat-option value="1">High - Work is blocked</mat-option>
+                <mat-option value="2">Medium - Work is impaired but possible</mat-option>
+                <mat-option value="3">Low - Minor inconvenience</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+          
+          <!-- Terms and Submission -->
+          <div class="terms-section">
+            <mat-checkbox formControlName="agree_terms" color="primary">
+              I agree to the terms and conditions for submitting this support request
+            </mat-checkbox>
+            <mat-error *ngIf="ticketForm.controls['agree_terms'].touched && ticketForm.controls['agree_terms'].errors?.['required']">
+              You must agree to the terms and conditions
+            </mat-error>
+          </div>
+          
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="ticketForm.invalid || loading">
+              <span *ngIf="!loading">Submit Request</span>
+              <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div> 

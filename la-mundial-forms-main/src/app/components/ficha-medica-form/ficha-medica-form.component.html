@@ -1,0 +1,316 @@
+<div class="container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <div class="header-content">
+        <mat-card-title>Ficha Médica</mat-card-title>
+        <mat-card-subtitle>Complete todos los campos requeridos</mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="submitSuccess" class="success-message">
+        <h3>¡Ficha médica enviada con éxito!</h3>
+        <p>Su solicitud ha sido registrada con el número: <strong>{{ getTicketFriendlyName(responseData) }}</strong></p>
+        <button mat-raised-button color="primary" (click)="resetForm()">Enviar otra solicitud</button>
+        <button mat-button color="accent" (click)="navigateToHome()">Volver al inicio</button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        <h3>Error al enviar la solicitud</h3>
+        <p>{{ errorMessage }}</p>
+        <button mat-raised-button color="accent" (click)="errorMessage = null">Intentar nuevamente</button>
+      </div>
+
+      <form [formGroup]="fichaMedicaForm" (ngSubmit)="onSubmit()" *ngIf="!submitSuccess">
+        <!-- Test Data Button removed for production -->
+        
+        <div class="row">
+          <!-- Only show filial field for non-pcvg clients -->
+          <div class="col" *ngIf="clientId !== 'pcvg'">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Filial</mat-label>
+              <mat-select formControlName="filial" required>
+                <mat-option *ngFor="let option of filialOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="fichaMedicaForm.get('filial')?.hasError('required')">
+                La filial es requerida
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <!-- Adjust siniestro field layout based on whether filial is shown -->
+          <div class="col" [class.full-width-col]="clientId === 'pcvg'">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Número de Siniestro (opcional)</mat-label>
+              <input matInput formControlName="siniestro" placeholder="SIN-2023-001">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre y Apellido del Titular</mat-label>
+              <input matInput formControlName="nombreTitular" required>
+              <mat-error *ngIf="fichaMedicaForm.get('nombreTitular')?.hasError('required')">
+                El nombre del titular es requerido
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Cédula del Titular</mat-label>
+              <input matInput formControlName="cedulaTitular" required placeholder="V-12345678">
+              <mat-error *ngIf="fichaMedicaForm.get('cedulaTitular')?.hasError('required')">
+                La cédula del titular es requerida
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email del Gerente Regional o Coordinador</mat-label>
+              <input matInput formControlName="emailGerente" required type="email">
+              <mat-hint>ejemplo&#64;dominio.com</mat-hint>
+              <mat-error *ngIf="fichaMedicaForm.get('emailGerente')?.hasError('required')">
+                El email es requerido
+              </mat-error>
+              <mat-error *ngIf="fichaMedicaForm.get('emailGerente')?.hasError('email')">
+                Por favor ingrese un email válido
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Teléfono del Paciente o Acompañante</mat-label>
+              <input matInput formControlName="telefonoPaciente" required placeholder="Ej: 0412-1234567">
+              <mat-error *ngIf="fichaMedicaForm.get('telefonoPaciente')?.hasError('required')">
+                El teléfono es requerido
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Condición del Trabajador (Titular)</mat-label>
+              <mat-select formControlName="condicionTrabajador" required>
+                <mat-option *ngFor="let option of condicionTrabajadorOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="fichaMedicaForm.get('condicionTrabajador')?.hasError('required')">
+                La condición del trabajador es requerida
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>¿Es Paciente Titular?</mat-label>
+              <mat-select formControlName="pacienteTitular" required>
+                <mat-option *ngFor="let option of pacienteTitularOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="fichaMedicaForm.get('pacienteTitular')?.hasError('required')">
+                Debe indicar si el paciente es titular
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Patient info - Only shown when pacienteTitular is NO -->
+        <ng-container *ngIf="fichaMedicaForm.get('pacienteTitular')?.value === 'NO'">
+          <div class="row">
+            <div class="col">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nombre y Apellido del Paciente</mat-label>
+                <input matInput formControlName="nombrePaciente" required>
+                <mat-error *ngIf="fichaMedicaForm.get('nombrePaciente')?.hasError('required')">
+                  El nombre del paciente es requerido
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Cédula del Paciente</mat-label>
+                <input matInput formControlName="cedulaPaciente" required placeholder="V-12345678">
+                <mat-error *ngIf="fichaMedicaForm.get('cedulaPaciente')?.hasError('required')">
+                  La cédula del paciente es requerida
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Parentesco del Paciente</mat-label>
+                <mat-select formControlName="parentescoPaciente" required>
+                  <mat-option *ngFor="let option of parentescoPacienteOptions" [value]="option">
+                    {{ option }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="fichaMedicaForm.get('parentescoPaciente')?.hasError('required')">
+                  El parentesco es requerido
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col">
+              <!-- Empty column for layout balance -->
+            </div>
+          </div>
+        </ng-container>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Fecha de Nacimiento</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="fechaNacimiento" required>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error *ngIf="fichaMedicaForm.get('fechaNacimiento')?.hasError('required')">
+                La fecha de nacimiento es requerida
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Diagnóstico</mat-label>
+              <input matInput formControlName="diagnostico" required>
+              <mat-error *ngIf="fichaMedicaForm.get('diagnostico')?.hasError('required')">
+                El diagnóstico es requerido
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Estado</mat-label>
+              <mat-select formControlName="estado" required>
+                <mat-option *ngFor="let option of estadoOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="fichaMedicaForm.get('estado')?.hasError('required')">
+                El estado es requerido
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Tipo de Solicitud</mat-label>
+              <mat-select formControlName="tipoSolicitud" required>
+                <mat-option *ngFor="let option of tipoSolicitudOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="fichaMedicaForm.get('tipoSolicitud')?.hasError('required')">
+                El tipo de solicitud es requerido
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Dirección</mat-label>
+              <textarea matInput formControlName="direccion" required rows="2"></textarea>
+              <mat-error *ngIf="fichaMedicaForm.get('direccion')?.hasError('required')">
+                La dirección es requerida
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Solicitud</mat-label>
+              <textarea matInput formControlName="solicitud" required rows="4" 
+                placeholder="Describa detalladamente su solicitud"></textarea>
+              <mat-error *ngIf="fichaMedicaForm.get('solicitud')?.hasError('required')">
+                La solicitud es requerida
+              </mat-error>
+              <mat-error *ngIf="fichaMedicaForm.get('solicitud')?.hasError('minlength')">
+                La solicitud debe tener al menos 10 caracteres
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="row">
+          <div class="col">
+            <div class="file-upload-section">
+              <h3>Adjuntar Documentos</h3>
+              <div class="file-upload-container">
+                <input 
+                  type="file" 
+                  id="file-upload" 
+                  multiple 
+                  class="file-input" 
+                  #fileInput
+                  (change)="onFileSelected($event)" 
+                />
+                <label for="file-upload" class="file-upload-button">
+                  Seleccionar Archivos
+                </label>
+                <div class="file-upload-info">
+                  Formatos permitidos: PNG, JPEG, JPG, PDF, TXT, DOC, DOCX <br>
+                  Tamaño máximo por archivo: 50MB
+                </div>
+                
+                <!-- Lista de archivos seleccionados -->
+                <div class="selected-files-list" *ngIf="selectedFiles.length > 0">
+                  <h4>Archivos seleccionados:</h4>
+                  <mat-list>
+                    <mat-list-item *ngFor="let file of selectedFiles; let i = index" class="file-item">
+                      <mat-icon matListIcon>description</mat-icon>
+                      <div matLine>{{ file.name }}</div>
+                      <div matLine class="file-size">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</div>
+                      <button 
+                        mat-icon-button 
+                        color="warn" 
+                        (click)="removeFile(i)" 
+                        type="button"
+                        aria-label="Eliminar archivo"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </mat-list-item>
+                  </mat-list>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="warn" type="reset" [disabled]="loading || uploadingFiles">Cancelar</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="loading || uploadingFiles">
+            <mat-spinner *ngIf="loading || uploadingFiles" diameter="20" class="spinner-margin"></mat-spinner>
+            <span *ngIf="!loading && !uploadingFiles">Enviar Solicitud</span>
+            <span *ngIf="loading && !uploadingFiles">Enviando solicitud...</span>
+            <span *ngIf="uploadingFiles">Subiendo archivos...</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div> 

@@ -1,0 +1,40 @@
+<!-- First row of form fields -->
+<div class="row">
+  <div class="col">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Filial</mat-label>
+      <mat-select formControlName="filial" required>
+        <mat-option *ngFor="let option of filialOptions" [value]="option">
+          {{ option }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="fichaMedicaForm.get('filial')?.hasError('required')">
+        La filial es requerida
+      </mat-error>
+    </mat-form-field>
+  </div>
+</div>
+
+<!-- Second row of form fields -->
+<div class="row">
+  <div class="col">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre y Apellido del Titular</mat-label>
+      <input matInput formControlName="nombreTitular" required />
+      <mat-error *ngIf="fichaMedicaForm.get('nombreTitular')?.hasError('required')">
+        El nombre del titular es requerido
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="col">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Cédula o Pasaporte del Titular</mat-label>
+      <input matInput formControlName="cedulaTitular" required />
+      <mat-error *ngIf="fichaMedicaForm.get('cedulaTitular')?.hasError('required')">
+        La cédula del titular es requerida
+      </mat-error>
+    </mat-form-field>
+  </div>
+</div>
+
+<!-- Third row of form fields --> 

@@ -1,0 +1,11 @@
+{
+  "/api/*": {
+    "target": "http://192.168.8.55",
+    "secure": false,
+    "pathRewrite": {
+      "^/api": "/webservices"
+    },
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+} 
