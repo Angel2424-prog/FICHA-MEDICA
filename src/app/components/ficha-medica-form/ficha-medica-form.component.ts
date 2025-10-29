@@ -32,7 +32,7 @@ export const PCVG_TIPO_SOLICITUD_OPTIONS = [
   'ATENCIÓN MÉDICA DE EMERGENCIA',
   'SOLICITUD DE APS - FUERA DE BAREMO',
   'SOLICITUD DE APS - SIN SALDO EN CITAMED',
-  'APS priorizado (interconsulta- laboratorios- estudios)',
+  
   'Reembolsos'
 ];
 

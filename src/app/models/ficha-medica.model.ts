@@ -9,7 +9,7 @@ export interface FichaMedica extends Ticket {
   filial?: string;               // FILIAL (dropdown)
   nombreTitular?: string;        // NOMBRE Y APELLIDO DEL TITULAR
   cedulaTitular?: string;        // CEDULA TITULAR
-  emailGerente?: string;         // EMAIL DEL GERENTE REGIONAL O COORDINADOR DE ASISTA SOLICITANTE
+  emailGerente?: string;         // EMAIL DEL ASEGURADODE ASISTA SOLICITANTE
   telefonoPaciente?: string;     // TELEFONO DEL PACIENTE O ACOMPAÑANTE
   condicionTrabajador?: string;  // CONDICIÓN DEL TRABAJADOR (TITULAR) (dropdown)
   nombrePaciente?: string;       // NOMBRE Y APELLIDO DEL PACIENTE
@@ -118,7 +118,7 @@ export const TIPO_SOLICITUD_OPTIONS = [
 'SOLICITUD DE CARTA AVAL',
 'SOLICITUD DE REEMBOLSO',
 'SOLICITUD DE SUMINISTROS DE MEDICAMENTOS',
-'APS PRIORIZADO (INTERCONSULTA- LABORATORIOS- ESTUDIOS)',
+
 
   
 ];

@@ -74,7 +74,7 @@
         <div class="row">
           <div class="col">
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Email del Gerente Regional o Coordinador</mat-label>
+              <mat-label>Email del Asegurado</mat-label>
               <input matInput formControlName="emailGerente" required type="email">
               <mat-hint>ejemplo&#64;dominio.com</mat-hint>
               <mat-error *ngIf="fichaMedicaForm.get('emailGerente')?.hasError('required')">
@@ -100,14 +100,10 @@
         <div class="row">
           <div class="col">
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Condición del Trabajador (Titular)</mat-label>
-              <mat-select formControlName="condicionTrabajador" required>
-                <mat-option *ngFor="let option of condicionTrabajadorOptions" [value]="option">
-                  {{ option }}
-                </mat-option>
-              </mat-select>
+              <mat-label>Segundo Telefono</mat-label>
+              <input matInput formControlName="condicionTrabajador" required placeholder="Ej: 0412-1234567">
               <mat-error *ngIf="fichaMedicaForm.get('condicionTrabajador')?.hasError('required')">
-                La condición del trabajador es requerida
+                Segundo Telefono es requerido
               </mat-error>
             </mat-form-field>
           </div>
