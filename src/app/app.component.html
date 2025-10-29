@@ -1,0 +1,17 @@
+<!-- Environment Indicator -->
+<div *ngIf="environmentType === 'DEVELOPMENT'" style="background-color: red; color: white; padding: 10px; text-align: center; font-weight: bold; position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+  DEVELOPMENT MODE - Using Development Environment
+</div>
+
+<!-- Header removed as it is empty -->
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<!-- 
+  Component for testing authentication has been added and can be accessed
+  via the Auth Test link in the navigation menu.
+-->
+
+<!-- Styles moved to app.component.scss --> 
